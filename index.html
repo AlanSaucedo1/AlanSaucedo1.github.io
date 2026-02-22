@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probabilidad y Estadística - Portal de Notas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section h2 {
+            color: #000000;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #000000;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        textarea, input[type="file"], button, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea:focus, input[type="file"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            background: #000000;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .notes-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .note-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #000000;
+            border-radius: 4px;
+            word-wrap: break-word;
+        }
+
+        .note-item .date {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .pdf-content {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px dashed #000000;
+        }
+
+        .pdf-content h3 {
+            color: #000000;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .pdf-content p {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .file-info {
+            background: #e0e0e0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            color: #000000;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #e0e0e0;
+            color: #333333;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .success {
+            background: #e0e0e0;
+            color: #333333;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .sections {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #666666;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #333333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Probabilidad y Estadística</h1>
+            <p>Portal de Notas y Recursos de Clase</p>
+        </header>
+
+        <div class="sections">
+            <!-- Sección de Notas -->
+            <div class="section">
+                <h2>📝 Notas de Clase</h2>
+                <div class="form-group">
+                    <label for="noteTitle">Tema:</label>
+                    <input type="text" id="noteTitle" placeholder="Ej: Distribuciones Normales">
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Contenido:</label>
+                    <textarea id="noteContent" placeholder="Escribe tus notas aquí..."></textarea>
+                </div>
+                <button onclick="saveNote()">💾 Guardar Nota</button>
+                <div id="notesMessage"></div>
+                
+                <div class="notes-list" id="notesList"></div>
+            </div>
+
+            <!-- Sección de PDFs -->
+            <div class="section">
+                <h2>📄 Extractor de PDFs</h2>
+                <div class="form-group">
+                    <label for="pdfInput">Selecciona un PDF:</label>
+                    <input type="file" id="pdfInput" accept=".pdf">
+                </div>
+                <button onclick="uploadPDF()">🔍 Extraer Contenido</button>
+                <div id="pdfMessage"></div>
+                <div class="loading" id="pdfLoading">⏳ Procesando PDF...</div>
+                <div class="pdf-content" id="pdfContent" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurar pdf.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // ========== NOTAS DE CLASE ==========
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const messageDiv = document.getElementById('notesMessage');
+
+            if (!title || !content) {
+                messageDiv.innerHTML = '<div class="error">⚠️ Por favor completa el tema y el contenido</div>';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            // Obtener notas del almacenamiento local
+            let notes = JSON.parse(localStorage.getItem('classnotes')) || [];
+
+            // Agregar nueva nota
+            notes.push({
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: new Date().toLocaleString('es-ES')
+            });
+
+            // Guardar en almacenamiento local
+            localStorage.setItem('classnotes', JSON.stringify(notes));
+
+            messageDiv.innerHTML = '<div class="success">✅ Nota guardada correctamente</div>';
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+
+            displayNotes();
+        }
+
+        function displayNotes() {
+            const notes = JSON.parse(localStorage.getItem('classnotes')) || [];
+            const notesList = document.getElementById('notesList');
+
+            if (notes.length === 0) {
+                notesList.innerHTML = '<p style="color: #999; text-align: center;">No hay notas guardadas</p>';
+                return;
+            }
+
+            notesList.innerHTML = notes.map(note => `
+                <div class="note-item">
+                    <strong style="color: #667eea;">${note.title}</strong>
+                    <p style="margin-top: 8px; color: #333;">${note.content}</p>
+                    <div class="date">📅 ${note.date}</div>
+                    <button onclick="deleteNote(${note.id})" style="margin-top: 8px; padding: 6px 10px; font-size: 0.9em; width: auto; background: #e74c3c;">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(id) {
+            let notes = JSON.parse(localStorage.getItem('classnotes')) || [];
+            notes = notes.filter(note => note.id !== id);
+            localStorage.setItem('classnotes', JSON.stringify(notes));
+            displayNotes();
+        }
+
+        // ========== EXTRACTOR DE PDFs ==========
+        async function uploadPDF() {
+            const fileInput = document.getElementById('pdfInput');
+            const messageDiv = document.getElementById('pdfMessage');
+            const pdfContent = document.getElementById('pdfContent');
+            const loading = document.getElementById('pdfLoading');
+
+            if (!fileInput.files.length) {
+                messageDiv.innerHTML = '<div class="error">⚠️ Por favor selecciona un archivo PDF</div>';
+                return;
+            }
+
+            const file = fileInput.files[0];
+
+            if (file.type !== 'application/pdf') {
+                messageDiv.innerHTML = '<div class="error">⚠️ Por favor selecciona un archivo PDF válido</div>';
+                return;
+            }
+
+            loading.classList.add('active');
+            messageDiv.innerHTML = '';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+
+                let fullText = '';
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += `\n--- Página ${pageNum} ---\n${pageText}`;
+                }
+
+                loading.classList.remove('active');
+                messageDiv.innerHTML = `<div class="success">✅ PDF procesado correctamente (${pdf.numPages} páginas)</div>`;
+
+                // Mostrar contenido extraído
+                pdfContent.innerHTML = `
+                    <div class="file-info">📄 ${file.name} - ${pdf.numPages} página(s)</div>
+                    <h3>Contenido Extraído:</h3>
+                    <p>${fullText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                `;
+                pdfContent.style.display = 'block';
+
+                // Limpiar input
+                fileInput.value = '';
+            } catch (error) {
+                loading.classList.remove('active');
+                messageDiv.innerHTML = `<div class="error">❌ Error al procesar el PDF: ${error.message}</div>`;
+                pdfContent.style.display = 'none';
+            }
+        }
+
+        // Cargar notas al iniciar
+        document.addEventListener('DOMContentLoaded', displayNotes);
+    </script>
+</body>
+</html>
+
+
+
