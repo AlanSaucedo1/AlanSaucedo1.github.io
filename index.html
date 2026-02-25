@@ -43,7 +43,7 @@
 
         .sections {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
             margin-bottom: 30px;
         }
@@ -268,6 +268,18 @@
                 <div class="pdf-content" id="pdfContent" style="display: none;"></div>
             </div>
         </div>
+
+        <!-- Sección de Colab debajo -->
+        <div class="section" style="margin-top: 30px;">
+            <h2>💻 Enlaces Google Colab</h2>
+            <div class="form-group">
+                <label for="colabLink">URL:</label>
+                <input type="text" id="colabLink" placeholder="https://colab.research.google.com/...">
+            </div>
+            <button onclick="saveColabLink()">➕ Agregar Enlace</button>
+            <div id="colabMessage"></div>
+            <div class="notes-list" id="colabList"></div>
+        </div>
     </div>
 
     <script>
@@ -394,8 +406,69 @@
             }
         }
 
-        // Cargar notas al iniciar
-        document.addEventListener('DOMContentLoaded', displayNotes);
+        // ========== ENLACES DE GOOGLE COLAB ==========
+        function saveColabLink() {
+            const urlInput = document.getElementById('colabLink').value.trim();
+            const messageDiv = document.getElementById('colabMessage');
+
+            if (!urlInput) {
+                messageDiv.innerHTML = '<div class="error">⚠️ Ingresa la URL del Colab</div>';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            // You could add basic URL validation
+            if (!/^https?:\/\//i.test(urlInput)) {
+                messageDiv.innerHTML = '<div class="error">⚠️ La URL no parece válida</div>';
+                return;
+            }
+
+            let links = JSON.parse(localStorage.getItem('colabLinks')) || [];
+            links.push({
+                id: Date.now(),
+                url: urlInput,
+                date: new Date().toLocaleString('es-ES')
+            });
+            localStorage.setItem('colabLinks', JSON.stringify(links));
+
+            messageDiv.innerHTML = '<div class="success">✅ Enlace guardado</div>';
+            document.getElementById('colabLink').value = '';
+            setTimeout(() => { messageDiv.innerHTML = ''; }, 3000);
+            displayColabLinks();
+        }
+
+        function displayColabLinks() {
+            const links = JSON.parse(localStorage.getItem('colabLinks')) || [];
+            const listDiv = document.getElementById('colabList');
+
+            if (links.length === 0) {
+                listDiv.innerHTML = '<p style="color: #999; text-align: center;">No hay enlaces guardados</p>';
+                return;
+            }
+
+            listDiv.innerHTML = links.map(link => `
+                <div class="note-item">
+                    <a href="${link.url}" target="_blank" style="color:#667eea; word-break:break-all;">${link.url}</a>
+                    <div class="date">📅 ${link.date}</div>
+                    <button onclick="deleteColabLink(${link.id})" style="margin-top: 8px; padding: 6px 10px; font-size: 0.9em; width: auto; background: #e74c3c;">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteColabLink(id) {
+            let links = JSON.parse(localStorage.getItem('colabLinks')) || [];
+            links = links.filter(link => link.id !== id);
+            localStorage.setItem('colabLinks', JSON.stringify(links));
+            displayColabLinks();
+        }
+
+        // Cargar notas y enlaces al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            displayNotes();
+            displayColabLinks();
+        });
     </script>
 </body>
 </html>
